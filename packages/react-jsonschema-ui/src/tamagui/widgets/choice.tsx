@@ -15,11 +15,18 @@ import {
 } from 'tamagui';
 import type { EnumOption } from '../../parser/parse';
 import type { WidgetProps } from '../../registry/types';
+import { checkedDot, checkedFrame, checkedText } from './checked';
+import { INVALID_BORDER_COLOR, isInvalid } from './input';
 
 // Tamagui choice components key items by string; enum values can be any JSON
-// value, so options are addressed by their index.
+// value, so options are addressed by their index. React keys use it too:
+// labels can repeat (two "Test Tower" entries with different ids).
 
 const NONE = '';
+
+function optionId(id: string, index: number): string {
+  return `${id}__${index}`;
+}
 
 function indexOf(options: readonly EnumOption[], value: unknown): string {
   const index = options.findIndex((option) => Object.is(option.value, value));
@@ -28,6 +35,16 @@ function indexOf(options: readonly EnumOption[], value: unknown): string {
 
 function valueAt(options: readonly EnumOption[], key: string): unknown {
   return key === NONE ? undefined : options[Number(key)]?.value;
+}
+
+function invalidProps(id: string, errors: readonly string[] | undefined) {
+  return isInvalid(errors)
+    ? {
+        'aria-invalid': true,
+        'aria-describedby': `${id}__errors`,
+        borderColor: INVALID_BORDER_COLOR,
+      }
+    : undefined;
 }
 
 /**
@@ -52,6 +69,7 @@ function SheetSelect({
   disabled,
   readOnly,
   label,
+  errors,
   sheet,
 }: WidgetProps & { sheet: boolean }) {
   const options = enumOptions ?? [];
@@ -70,7 +88,11 @@ function SheetSelect({
       onValueChange={onValueChange}
       disablePreventBodyScroll
     >
-      <Select.Trigger disabled={disabled || readOnly} aria-label={label}>
+      <Select.Trigger
+        disabled={disabled || readOnly}
+        aria-label={label}
+        {...invalidProps(id, errors)}
+      >
         <Select.Value placeholder={placeholder ?? 'Select…'} />
       </Select.Trigger>
 
@@ -92,7 +114,7 @@ function SheetSelect({
         <Select.Viewport minWidth={200}>
           <Select.Group>
             {options.map((option, index) => (
-              <Select.Item key={option.label} value={String(index)}>
+              <Select.Item key={optionId(id, index)} value={String(index)}>
                 <Select.ItemText>{option.label}</Select.ItemText>
                 <Select.ItemIndicator marginLeft="auto">
                   <SizableText>✓</SizableText>
@@ -117,6 +139,7 @@ function InlineSelect({
   disabled,
   readOnly,
   label,
+  errors,
 }: WidgetProps) {
   const options = enumOptions ?? [];
   const [open, setOpen] = useState(false);
@@ -136,14 +159,15 @@ function InlineSelect({
         onPress={() => setOpen((was) => !was)}
         aria-label={label}
         aria-expanded={open}
+        {...invalidProps(id, errors)}
       >
         {selected?.label ?? placeholder ?? 'Select…'}
       </Button>
       {open && (
         <YStack role="radiogroup" borderWidth={1} borderColor="border-color" borderRadius="4">
-          {options.map((option) => (
+          {options.map((option, index) => (
             <Button
-              key={option.label}
+              key={optionId(id, index)}
               role="radio"
               aria-checked={option === selected}
               variant="quiet"
@@ -187,11 +211,18 @@ export function RadioWidget({
     >
       <Stack gap="2" flexWrap="wrap">
         {options.map((option, index) => {
-          const itemId = `${id}__${index}`;
+          const itemId = optionId(id, index);
           return (
-            <XStack key={option.label} gap="2" alignItems="center">
-              <RadioGroup.Item id={itemId} value={String(index)} size="sm">
-                <RadioGroup.Indicator />
+            <XStack key={itemId} gap="2" alignItems="center">
+              {/* A <button> on web: its default padding would squash the dot. */}
+              <RadioGroup.Item
+                id={itemId}
+                value={String(index)}
+                size="sm"
+                padding={0}
+                {...checkedFrame(Object.is(option.value, value))}
+              >
+                <RadioGroup.Indicator {...checkedDot} />
               </RadioGroup.Item>
               <Label htmlFor={itemId} size="3">
                 {option.label}
@@ -229,18 +260,21 @@ export function CheckboxesWidget({
   return (
     <Stack id={id} gap="2" flexWrap="wrap">
       {options.map((option, index) => {
-        const itemId = `${id}__${index}`;
+        const itemId = optionId(id, index);
         return (
-          <XStack key={option.label} gap="2" alignItems="center">
+          <XStack key={itemId} gap="2" alignItems="center">
             <Checkbox
               id={itemId}
               size="md"
               checked={selected.has(option.value)}
               onCheckedChange={(checked) => toggle(option, checked === true)}
+              {...checkedFrame(selected.has(option.value))}
               disabled={disabled || readOnly}
             >
               <Checkbox.Indicator>
-                <SizableText size="3">✓</SizableText>
+                <SizableText size="3" {...checkedText}>
+                  ✓
+                </SizableText>
               </Checkbox.Indicator>
             </Checkbox>
             <Label htmlFor={itemId} size="3">
