@@ -63,6 +63,9 @@ unscoped `react-schema-ui` belongs to someone else). Layers depend only on earli
   (`"300px max-sm:620px"`, not `"300 …"`). Widget value conversions that matter: number widget
   keeps partial text locally (no `type="number"`), date-time/time widgets emit RFC 3339 strings
   Ajv accepts.
+- **Native differs from jsdom.** Tests render the web build, so check widget styling on a simulator
+  too. Tamagui's `brand` active theme does not reach the frame of a checked radio/checkbox on
+  native; `widgets/checked.ts` works around it. On web those are `<button>`s with default padding.
 - **Zero setup.** The Tamagui `SchemaForm` (`tamagui/index.ts`) wraps itself in a
   `TamaguiProvider` when it is not inside one (detected by `useThemeName()` throwing), using the
   app's config if `createTamagui` ran, else `tamagui/fallbackConfig.ts`. The fallback is built

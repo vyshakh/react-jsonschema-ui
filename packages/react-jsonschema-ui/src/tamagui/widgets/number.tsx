@@ -1,25 +1,15 @@
 import { useCallback, useState } from 'react';
-import { Input, SizableText, Slider, XStack } from 'tamagui';
+import { SizableText, Slider, XStack } from 'tamagui';
 import type { WidgetProps } from '../../registry/types';
-import { INVALID_BORDER_COLOR } from './text';
+import { WidgetInput } from './input';
 
 /**
  * Keeps the typed text locally so intermediate input ("-", "1.", "") survives
  * while the stored value only ever holds numbers. When the value changes from
  * outside (reset, external store), the text follows it.
  */
-export function NumberWidget({
-  id,
-  node,
-  value,
-  onChange,
-  onBlur,
-  placeholder,
-  disabled,
-  readOnly,
-  autofocus,
-  errors,
-}: WidgetProps<number | undefined>) {
+export function NumberWidget(props: WidgetProps<number | undefined>) {
+  const { node, value, onChange } = props;
   const [text, setText] = useState(() => toText(value));
   const shown = Object.is(parseNumber(text), value) ? text : toText(value);
 
@@ -32,23 +22,13 @@ export function NumberWidget({
     [onChange],
   );
 
-  const invalid = errors !== undefined && errors.length > 0;
   return (
-    <Input
-      id={id}
+    <WidgetInput
+      widget={props}
       // Not type="number": browsers blank out partial input such as "-".
       inputMode={node.kind === 'integer' ? 'numeric' : 'decimal'}
       value={shown}
       onChangeText={onChangeText}
-      onBlur={onBlur}
-      disabled={disabled}
-      readOnly={readOnly}
-      autoFocus={autofocus}
-      {...(placeholder !== undefined && {
-        placeholder,
-        placeholderTextColor: 'placeholder-color' as const,
-      })}
-      {...(invalid && { 'aria-invalid': true, borderColor: INVALID_BORDER_COLOR })}
     />
   );
 }

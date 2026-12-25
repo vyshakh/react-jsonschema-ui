@@ -1,6 +1,7 @@
 import { useCallback } from 'react';
 import { Checkbox, Label, SizableText, Switch, XStack } from 'tamagui';
 import type { WidgetProps } from '../../registry/types';
+import { checkedFrame, checkedText } from './checked';
 
 // Checkbox and switch render their own label beside the control; the field
 // template skips its label for these widgets.
@@ -28,11 +29,14 @@ export function CheckboxWidget({
         id={id}
         size="md"
         checked={value === true}
+        {...checkedFrame(value === true)}
         onCheckedChange={onCheckedChange}
         disabled={disabled || readOnly}
       >
         <Checkbox.Indicator>
-          <SizableText size="3">✓</SizableText>
+          <SizableText size="3" {...checkedText}>
+            ✓
+          </SizableText>
         </Checkbox.Indicator>
       </Checkbox>
       {label !== undefined && (

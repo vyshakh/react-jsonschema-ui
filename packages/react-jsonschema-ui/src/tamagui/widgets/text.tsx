@@ -1,43 +1,18 @@
 import { useCallback } from 'react';
-import { Input, TextArea } from 'tamagui';
+import { TextArea } from 'tamagui';
 import type { Widget, WidgetProps } from '../../registry/types';
-
-/**
- * Border of an input with errors. A literal rather than a theme key: the
- * Tamagui config packs share no red key, and this reads on light and dark.
- */
-export const INVALID_BORDER_COLOR = '#e5484d' as const;
+import { inputProps, WidgetInput } from './input';
 
 type InputType = 'text' | 'password' | 'email' | 'url' | 'date' | 'datetime-local' | 'time';
 
-/** Props shared by every text-like input. */
-function inputProps({
-  id,
-  placeholder,
-  disabled,
-  readOnly,
-  autofocus,
-  errors,
-  onBlur,
-}: WidgetProps<string | undefined>) {
-  const invalid = errors !== undefined && errors.length > 0;
-  return {
-    id,
-    disabled,
-    readOnly,
-    autoFocus: autofocus,
-    onBlur,
-    ...(placeholder !== undefined && {
-      placeholder,
-      placeholderTextColor: 'placeholder-color' as const,
-    }),
-    ...(invalid && {
-      'aria-invalid': true,
-      'aria-describedby': `${id}__errors`,
-      borderColor: INVALID_BORDER_COLOR,
-    }),
-  };
-}
+/**
+ * iOS capitalises the first letter and corrects "words" in any text field,
+ * which breaks addresses ("Ada@example.com").
+ */
+const TYPE_PROPS = {
+  email: { autoCapitalize: 'none', autoCorrect: false, autoComplete: 'email' },
+  url: { autoCapitalize: 'none', autoCorrect: false },
+} as const;
 
 /**
  * Tamagui's Input takes web `type`s and maps them to the right native
@@ -45,6 +20,7 @@ function inputProps({
  * value (`undefined`), so `required` is enforced on cleared fields.
  */
 function createTextWidget(type: InputType): Widget<string | undefined> {
+  const typeProps = type === 'email' || type === 'url' ? TYPE_PROPS[type] : undefined;
   function TextInputWidget(props: WidgetProps<string | undefined>) {
     const { value, onChange } = props;
     const onChangeText = useCallback(
@@ -52,7 +28,13 @@ function createTextWidget(type: InputType): Widget<string | undefined> {
       [onChange],
     );
     return (
-      <Input type={type} value={value ?? ''} onChangeText={onChangeText} {...inputProps(props)} />
+      <WidgetInput
+        widget={props}
+        type={type}
+        value={value ?? ''}
+        onChangeText={onChangeText}
+        {...typeProps}
+      />
     );
   }
   TextInputWidget.displayName = `TextWidget(${type})`;
@@ -91,11 +73,11 @@ export function DateTimeWidget(props: WidgetProps<string | undefined>) {
     [onChange],
   );
   return (
-    <Input
+    <WidgetInput
+      widget={props}
       type="datetime-local"
       value={isoToLocal(value)}
       onChangeText={onChangeText}
-      {...inputProps(props)}
     />
   );
 }
@@ -112,11 +94,11 @@ export function TimeWidget(props: WidgetProps<string | undefined>) {
     [onChange],
   );
   return (
-    <Input
+    <WidgetInput
+      widget={props}
       type="time"
       value={value?.slice(0, 5) ?? ''}
       onChangeText={onChangeText}
-      {...inputProps(props)}
     />
   );
 }

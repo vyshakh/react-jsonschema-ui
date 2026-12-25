@@ -105,6 +105,15 @@ export const samples: readonly Sample[] = [
             time: { type: 'string', format: 'time' },
           },
         },
+        addons: {
+          type: 'object',
+          title: 'Prefix and suffix',
+          properties: {
+            rent: { type: 'number', title: 'Rent', minimum: 0 },
+            area: { type: 'number', title: 'Area', minimum: 0 },
+            site: { type: 'string', title: 'Website' },
+          },
+        },
         disabled: { type: 'string', title: 'A disabled field', default: 'I am disabled.' },
         readonly: { type: 'string', title: 'A readonly field', default: 'I am read-only.' },
       },
@@ -117,6 +126,11 @@ export const samples: readonly Sample[] = [
       },
       number: { range: { 'ui:widget': 'range' } },
       choice: { radio: { 'ui:widget': 'radio', 'ui:options': { inline: true } } },
+      addons: {
+        rent: { 'ui:options': { prefix: '₹', suffix: '/ month' } },
+        area: { 'ui:options': { suffix: 'sqft' } },
+        site: { 'ui:options': { prefix: 'https://' } },
+      },
       disabled: { 'ui:disabled': true },
       readonly: { 'ui:readonly': true },
     },

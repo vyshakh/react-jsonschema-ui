@@ -116,7 +116,7 @@ then live while it has errors; submitting validates everything.
 | `ui:order` | Property order; `'*'` stands for the rest. |
 | `ui:enumNames` | Labels for `enum` values. |
 | `ui:hidden`, `ui:disabled`, `ui:readonly`, `ui:autofocus` | Field state. |
-| `ui:options` | Widget options, e.g. `{ rows: 5 }` for textareas, `{ inline: true }` for radios, `{ addable, removable, orderable }` for arrays. |
+| `ui:options` | Widget options, e.g. `{ prefix: '₹', suffix: '/ month' }` for inputs, `{ rows: 5 }` for textareas, `{ inline: true }` for radios, `{ addable, removable, orderable }` for arrays. |
 
 Nested properties use nested keys, and array items use `items`:
 `{ tasks: { items: { details: { 'ui:widget': 'textarea' } } } }`.
@@ -134,6 +134,21 @@ Nested properties use nested keys, and array items use `items`:
 
 On native, `select` opens a bottom sheet. Date and time widgets are text inputs on native; register a
 native picker as a custom widget if you want one.
+
+### Prefix and suffix
+
+`text`, `email`, `url`, `password`, `number` and the date inputs can show fixed text joined to
+either side:
+
+```ts
+const uiSchema = {
+  rent: { 'ui:options': { prefix: '₹', suffix: '/ month' } },
+  area: { 'ui:options': { suffix: 'sqft' } },
+};
+```
+
+They are display only: `rent` is still stored as `5000`. For an icon or a flag, pass a React element
+instead of text.
 
 ## Custom widgets
 
